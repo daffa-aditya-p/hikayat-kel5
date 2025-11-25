@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hikayat Bunga Kemuning - Kisah klasik tentang kebaikan dan pengorbanan">
+    <title>Hikayat Bunga Kemuning | Kelompok 5</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        :root {
+            --emerald-50: #ecfdf5;
+            --emerald-100: #d1fae5;
+            --emerald-200: #a7f3d0;
+            --emerald-300: #6ee7b7;
+            --emerald-400: #34d399;
+            --emerald-500: #10b981;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --emerald-800: #065f46;
+            --emerald-900: #064e3b;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 50%, #d1fae5 100%);
+            color: #064e3b;
+            line-height: 1.6;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Crimson Pro', serif;
+            font-weight: 700;
+        }
+        
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .navbar.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.1);
+        }
+        
+        /* Modern Glass Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.08);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #059669 0%, #10b981 50%, #34d399 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Story Paragraph Styling */
+        .story-content p {
+            margin-bottom: 1.75rem;
+            text-align: justify;
+            text-indent: 2rem;
+            line-height: 2;
+            color: #065f46;
+            font-size: 1.0625rem;
+        }
+        
+        .story-content p:first-of-type::first-letter {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 0.8;
+            float: left;
+            margin: 0.1em 0.1em 0 0;
+            color: #10b981;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        /* Smooth Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(40px);
+            animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+        
+        /* Hover Effects */
+        .hover-scale {
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .hover-scale:hover {
+            transform: scale(1.02) translateY(-4px);
+        }
+        
+        /* Modern Quote Styling */
+        .quote-box {
+            position: relative;
+            padding: 3rem;
+            border-left: 4px solid #10b981;
+        }
+        
+        .quote-box::before {
+            content: '\201C';
+            position: absolute;
+            top: 0;
+            left: 0;
+            font-size: 8rem;
+            color: #10b981;
+            opacity: 0.1;
+            font-family: 'Crimson Pro', serif;
+            line-height: 1;
+        }
+        
+        /* Team Card Modern */
+        .team-member {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        .team-member:hover {
+            transform: translateY(-8px);
+        }
+        
+        .team-member:hover .member-avatar {
+            transform: scale(1.1);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+        
+        .member-avatar {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Progress Bar */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            z-index: 101;
+            transition: width 0.2s ease;
+        }
+        
+        /* Decorative Elements */
+        .deco-circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.2;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #ecfdf5;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #10b981, #059669);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #047857;
+        }
+        
+        /* Section Divider */
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+            margin: 5rem 0;
+        }
+        
+        /* Stats Counter */
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #10b981;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        /* Footer */
+        .footer-gradient {
+            background: linear-gradient(180deg, transparent 0%, rgba(16, 185, 129, 0.05) 100%);
+        }
+        
+        /* Mobile Optimizations */
+        @media (max-width: 768px) {
+            .story-content p {
+                text-indent: 1rem;
+                font-size: 1rem;
+            }
+            
+            .story-content p:first-of-type::first-letter {
+                font-size: 3rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+        
+        /* Smooth Page Load */
+        body {
+            opacity: 0;
+            animation: pageLoad 0.8s ease-out forwards;
+        }
+        
+        @keyframes pageLoad {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Reading Progress Bar -->
+    <div class="reading-progress" id="progressBar"></div>
+    
+    <!-- Navigation Bar -->
+    <nav class="navbar" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-lg flex items-center justify-center">
+                        <span class="text-white font-bold text-xl">🌸</span>
+                    </div>
+                    <span class="font-bold text-xl text-emerald-900">Hikayat Bunga Kemuning</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="text-emerald-700 hover:text-emerald-900 transition-colors font-medium">Beranda</a>
+                    <a href="#story" class="text-emerald-700 hover:text-emerald-900 transition-colors font-medium">Cerita</a>
+                    <a href="#moral" class="text-emerald-700 hover:text-emerald-900 transition-colors font-medium">Moral</a>
+                    <a href="#team" class="text-emerald-700 hover:text-emerald-900 transition-colors font-medium">Tim</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Three.js Canvas -->
+    <canvas id="three-canvas"></canvas>
+    
+    <!-- Decorative Background Elements -->
+    <div class="deco-circle" style="width: 300px; height: 300px; background: #10b981; top: 10%; right: -5%;"></div>
+    <div class="deco-circle" style="width: 400px; height: 400px; background: #34d399; bottom: 10%; left: -10%; animation-delay: 2s;"></div>
+    <div class="deco-circle" style="width: 250px; height: 250px; background: #6ee7b7; top: 50%; right: 5%; animation-delay: 4s;"></div>
+    
+    <div class="content-wrapper">
+        <!-- Hero Section -->
+        <section id="home" class="min-h-screen flex items-center justify-center px-4 pt-20">
+            <div class="max-w-6xl mx-auto text-center">
+                <div class="fade-in-up">
+                    <span class="inline-block px-6 py-2 rounded-full glass-card text-emerald-700 font-semibold text-sm mb-6 tracking-wider">
+                        SASTRA KLASIK NUSANTARA
+                    </span>
+                </div>
+                
+                <h1 class="fade-in-up delay-100 text-7xl md:text-9xl font-black gradient-text mb-6 leading-none tracking-tight">
+                    Hikayat Bunga<br/>Kemuning
+                </h1>
+                
+                <p class="fade-in-up delay-200 text-xl md:text-2xl text-emerald-800 mb-12 max-w-3xl mx-auto font-light leading-relaxed">
+                    Sebuah kisah abadi tentang kebaikan, pengorbanan, dan ketulusan hati yang melampaui kematian
+                </p>
+                
+                <div class="fade-in-up delay-300 flex flex-wrap justify-center gap-4 mb-16">
+                    <a href="#story" class="group relative px-10 py-4 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white rounded-full font-semibold overflow-hidden transition-all hover:shadow-2xl hover:scale-105">
+                        <span class="relative z-10">Mulai Membaca</span>
+                        <div class="absolute inset-0 bg-gradient-to-r from-emerald-500 to-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    </a>
+                    <a href="#moral" class="px-10 py-4 glass-card text-emerald-700 rounded-full font-semibold hover:shadow-xl hover:scale-105 transition-all border-2 border-emerald-200">
+                        Pesan Moral
+                    </a>
+                </div>
+                
+                <!-- Stats -->
+                <div class="fade-in-up delay-400 grid grid-cols-3 gap-8 max-w-3xl mx-auto glass-card rounded-3xl p-8">
+                    <div>
+                        <div class="stat-number">10</div>
+                        <div class="text-emerald-700 font-medium">Puteri</div>
+                    </div>
+                    <div>
+                        <div class="stat-number">1</div>
+                        <div class="text-emerald-700 font-medium">Kebaikan</div>
+                    </div>
+                    <div>
+                        <div class="stat-number">∞</div>
+                        <div class="text-emerald-700 font-medium">Warisan</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Story Section -->
+        <section id="story" class="py-32 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-16 fade-in-up">
+                    <h2 class="text-6xl md:text-7xl font-bold gradient-text mb-4">Kisah Lengkap</h2>
+                    <div class="w-24 h-1 bg-gradient-to-r from-emerald-400 to-emerald-600 mx-auto rounded-full"></div>
+                </div>
+                
+                <div class="glass-card rounded-3xl p-8 md:p-16 hover-scale">
+                    <div class="story-content">
+                        <p>Dahulu kala, ada seorang raja yang memiliki sepuluh orang puteri yang cantik-cantik. Sang raja dikenal sebagai raja yang bijaksana. Tetapi ia terlalu sibuk dengan kepemimpinannya, karena itu ia tidak mampu untuk mendidik anak-anaknya.</p>
+
+<p>Istri sang raja sudah meninggal dunia ketika melahirkan anaknya yang bungsu, sehingga anak sang raja diasuh oleh inang pengasuh. Puteri-puteri Raja menjadi manja dan nakal. Mereka hanya suka bermain di danau. Mereka tak mau belajar dan juga tak mau membantu ayah mereka. Pertengkaran sering terjadi diantara mereka.</p>
+
+<p>Kesepuluh puteri itu dinamai dengan nama-nama warna. Puteri Sulung bernama Puteri Jambon. Adik-adiknya dinamai Puteri Jingga, Puteri Nila, Puteri Hijau, Puteri Kelabu, Puteri Oranye, Puteri Merah Merona dan Puteri Kuning.</p>
+
+<p>Baju yang mereka pun berwarna sama dengan nama mereka. Dengan begitu, sang raja yang sudah tua dapat mengenali mereka dari jauh. Meskipun kecantikan mereka hampir sama, si bungsu Puteri Kuning sedikit berbeda, Ia tak terlihat manja dan nakal. Sebaliknya ia selalu riang dan dan tersenyum ramah kepada siapapun. Ia lebih suka bebergian dengan inang pengasuh daripada dengan kakak-kakaknya.</p>
+
+<p>Pada suatu hari, raja hendak pergi jauh. Ia mengumpulkan semua puteri-puterinya. "Aku hendak pergi jauh dan lama. Oleh-oleh apakah yang kalian inginkan?" tanya raja.</p>
+
+<p>"Aku ingin perhiasan yang mahal," kata Puteri Jambon.</p>
+
+<p>"Aku mau kain sutra yang berkilau-kilau," kata Puteri Jingga. 9 anak raja meminta hadiah yang mahal-mahal pada ayahanda mereka. Tetapi lain halnya dengan Puteri Kuning. Ia berpikir sejenak, lalu memegang lengan ayahnya.</p>
+
+<p>"Ayah, aku hanya ingin ayah kembali dengan selamat," katanya. Kakak-kakaknya tertawa dan mencemoohkannya.</p>
+
+<p>"Anakku, sungguh baik perkataanmu. Tentu saja aku akan kembali dengan selamat dan kubawakan hadiah indah buatmu," kata sang raja. Tak lama kemudian, raja pun pergi.</p>
+
+<p>Selama sang raja pergi, para puteri semakin nakal dan malas. Mereka sering membentak inang pengasuh dan menyuruh pelayan agar menuruti mereka. Karena sibuk menuruti permintaan para puteri yang rewel itu, pelayan tak sempat membersihkan taman istana. Puteri Kuning sangat sedih melihatnya karena taman adalah tempat kesayangan ayahnya. Tanpa ragu, Puteri Kuning mengambil sapu dan mulai membersihkan taman itu. Daun-daun kering dirontokkannya, rumput liar dicabutnya, dan dahan-dahan pohon dipangkasnya hingga rapi. Semula inang pengasuh melarangnya, namun Puteri Kuning tetap berkeras mengerjakannya.</p>
+
+<p>Kakak-kakak Puteri Kuning yang melihat adiknya menyapu, tertawa keras-keras. "Lihat tampaknya kita punya pelayan baru," kata seorang diantaranya. "Hai pelayan! Masih ada kotoran nih!" ujar seorang yang lain sambil melemparkan sampah. Taman istana yang sudah rapi, kembali acak-acakan. Puteri Kuning diam saja dan menyapu sampah-sampah itu.</p>
+
+<p>Kejadian tersebut terjadi berulang-ulang sampai Puteri Kuning kelelahan. Dalam hati ia bisa merasakan penderitaan para pelayan yang dipaksa mematuhi berbagai perintah kakak-kakaknya.</p>
+
+<p>"Kalian ini sungguh keterlaluan. Mestinya ayah tak perlu membawakan apa-apa untuk kalian. Bisanya hanya mengganggu saja!" Kata Puteri Kuning dengan marah.</p>
+
+<p>"Sudah ah, aku bosan. Kita mandi di danau saja!" ajak Puteri Nila. Mereka meninggalkan Puteri Kuning seorang diri. Begitulah yang terjadi setiap hari, sampai ayah mereka pulang.</p>
+
+<p>Ketika sang raja tiba di istana, kesembilan puteri nya masih bermain di danau, sementara Puteri Kuning sedang merangkai bunga di teras istana. Mengetahui hal itu, raja menjadi sangat sedih. "Anakku yang rajin dan baik budi! Ayahmu tak mampu memberi apa-apa selain kalung batu hijau ini, bukannya warna kuning kesayanganmu!" kata sang raja.</p>
+
+<p>Raja memang sudah mencari-cari kalung batu kuning di berbagai negeri, namun benda itu tak pernah ditemukannya. "Sudahlah Ayah, tak mengapa. Batu hijau pun cantik! Lihat, serasi benar dengan bajuku yang berwarna kuning," kata Puteri Kuning dengan lemah lembut. "Yang penting, ayah sudah kembali. Akan kubuatkan teh hangat untuk ayah," ucapnya lagi.</p>
+
+<p>Ketika Puteri Kuning sedang membuat teh, kakak-kakaknya berdatangan. Mereka ribut mencari hadiah dan saling memamerkannya. Tak ada yang ingat pada Puteri Kuning, apalagi menanyakan hadiahnya.</p>
+
+<p>Keesokan hari, Puteri Hijau melihat Puteri Kuning memakai kalung barunya. "Wahai adikku, bagus benar kalungmu! Seharusnya kalung itu menjadi milikku, karena aku adalah Puteri Hijau!" katanya dengan perasaan iri.</p>
+
+<p>"Ayah memberikannya padaku, bukan kepadamu," sahut Puteri Kuning.</p>
+
+<p>Mendengarnya, Puteri Hijau menjadi marah. Ia segera mencari saudara-saudaranya dan menghasut mereka. "Kalung itu milikku, namun ia mengambilnya dari saku ayah. Kita harus mengajarnya berbuat baik!" kata Puteri Hijau. Mereka lalu sepakat untuk merampas kalung itu. Tak lama kemudian, Puteri Kuning muncul. Kakak-kakaknya menangkapnya dan memukul kepalanya.</p>
+
+<p>Tak disangka, pukulan tersebut menyebabkan Puteri Kuning meninggal.</p>
+
+<p>"Astaga! Kita harus menguburnya!" seru Puteri Jingga. Mereka beramai-ramai mengusung Puteri Kuning, lalu menguburnya di taman istana. Puteri Hijau ikut mengubur kalung batu hijau, karena ia tak menginginkannya lagi.</p>
+
+<p>Sewaktu raja mencari Puteri Kuning, tak ada yang tahu kemana puteri itu pergi. Kakak-kakaknya pun diam seribu bahasa. Raja sangat marah. "Hai para pengawal! Cari dan temukanlah Puteri Kuning!" teriaknya.</p>
+
+<p>Tentu saja tak ada yang bisa menemukannya. Berhari-hari, berminggu-minggu, berbulan-bulan, tak ada yang berhasil mencarinya. Raja sangat sedih.</p>
+
+<p>"Aku ini ayah yang buruk," katanya. "Biarlah anak-anakku kukirim ke tempat jauh untuk belajar dan mengasah budi pekerti!" Maka ia pun mengirimkan puteri-puterinya untuk bersekolah di negeri yang jauh. Raja sendiri sering termenung-menung di taman istana, sedih memikirkan Puteri Kuning yang hilang tak berbekas.</p>
+
+<p>Suatu hari, tumbuhlah sebuah tanaman di atas kubur Puteri Kuning. Sang raja heran melihatnya. "Tanaman apakah ini? Batangnya bagaikan jubah puteri, daunnya bulat berkilau bagai kalung batu hijau, bunganya putih kekuningan dan sangat wangi! Tanaman ini mengingatkanku pada Puteri Kuning. Baiklah, kuberi nama ia Kemuning!" kata raja dengan senang.</p>
+
+<p>Sejak itulah bunga kemuning mendapatkan namanya. Bahkan, bunga-bunga kemuning bisa digunakan untuk mengharumkan rambut. Batangnya dipakai untuk membuat kotak-kotak yang indah, sedangkan kulit kayunya dibuat orang menjadi bedak. Setelah mati pun, Puteri Kuning masih memberikan kebaikan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="section-divider max-w-6xl mx-auto"></div>
+        
+        <!-- Moral Section -->
+        <section id="moral" class="py-32 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-16 fade-in-up">
+                    <h2 class="text-6xl md:text-7xl font-bold gradient-text mb-4">Pesan Moral</h2>
+                    <p class="text-emerald-700 text-xl">Hikmah dari Hikayat Bunga Kemuning</p>
+                </div>
+                
+                <!-- Main Moral Quote -->
+                <div class="glass-card rounded-3xl mb-12 hover-scale">
+                    <div class="quote-box">
+                        <p class="text-3xl md:text-4xl font-light text-emerald-900 leading-relaxed italic relative z-10">
+                            Kebaikan akan membuahkan hal-hal yang baik, walaupun kejahatan sering kali menghalanginya.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Value Cards -->
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass-card rounded-2xl p-8 hover-scale">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center mb-6 mx-auto">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-emerald-900 mb-3 text-center">Ketulusan Hati</h3>
+                        <p class="text-emerald-700 text-center leading-relaxed">Berbuat baik tanpa mengharap balasan, seperti Puteri Kuning yang tulus merawat taman istana</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-8 hover-scale" style="animation-delay: 0.1s;">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center mb-6 mx-auto">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-emerald-900 mb-3 text-center">Kebaikan Abadi</h3>
+                        <p class="text-emerald-700 text-center leading-relaxed">Perbuatan baik tidak pernah sia-sia dan akan meninggalkan warisan yang bermanfaat</p>
+                    </div>
+                    
+                    <div class="glass-card rounded-2xl p-8 hover-scale" style="animation-delay: 0.2s;">
+                        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center mb-6 mx-auto">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-emerald-900 mb-3 text-center">Warisan Nilai</h3>
+                        <p class="text-emerald-700 text-center leading-relaxed">Memberi manfaat untuk generasi mendatang, seperti bunga kemuning yang terus berguna</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <div class="section-divider max-w-6xl mx-auto"></div>
+        
+        <!-- Team Section -->
+        <section id="team" class="py-32 px-4 footer-gradient">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-16 fade-in-up">
+                    <span class="inline-block px-6 py-2 rounded-full glass-card text-emerald-700 font-semibold text-sm mb-4 tracking-wider">
+                        TIM KAMI
+                    </span>
+                    <h2 class="text-6xl md:text-7xl font-bold gradient-text mb-4">Kelompok 5</h2>
+                    <p class="text-emerald-700 text-xl">Mata Pelajaran Bahasa Indonesia</p>
+                </div>
+                
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Member 1 -->
+                    <div class="team-member glass-card rounded-3xl p-8 text-center">
+                        <div class="member-avatar w-24 h-24 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-xl">
+                            <span class="text-white text-3xl font-bold">DA</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-2">Daffa Aditya<br/>Pratama</h3>
+                        <p class="text-emerald-600 font-medium">Anggota Kelompok</p>
+                    </div>
+                    
+                    <!-- Member 2 -->
+                    <div class="team-member glass-card rounded-3xl p-8 text-center">
+                        <div class="member-avatar w-24 h-24 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-xl">
+                            <span class="text-white text-3xl font-bold">AW</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-2">ALFARIZI<br/>WAHYUDI</h3>
+                        <p class="text-emerald-600 font-medium">Anggota Kelompok</p>
+                    </div>
+                    
+                    <!-- Member 3 -->
+                    <div class="team-member glass-card rounded-3xl p-8 text-center">
+                        <div class="member-avatar w-24 h-24 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-xl">
+                            <span class="text-white text-3xl font-bold">FM</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-2">Fadil Muhammad<br/>riski</h3>
+                        <p class="text-emerald-600 font-medium">Anggota Kelompok</p>
+                    </div>
+                    
+                    <!-- Member 4 -->
+                    <div class="team-member glass-card rounded-3xl p-8 text-center">
+                        <div class="member-avatar w-24 h-24 bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-600 rounded-2xl mx-auto mb-6 flex items-center justify-center shadow-xl">
+                            <span class="text-white text-3xl font-bold">AE</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-emerald-900 mb-2">Ahmad elang<br/>Lazzuardi</h3>
+                        <p class="text-emerald-600 font-medium">Anggota Kelompok</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Footer -->
+        <footer class="py-16 px-4 border-t border-emerald-200">
+            <div class="max-w-6xl mx-auto">
+                <div class="text-center mb-8">
+                    <h3 class="text-4xl font-bold gradient-text mb-3">Hikayat Bunga Kemuning</h3>
+                    <p class="text-emerald-700 text-lg">Sastra Nusantara • Kelompok 5 • 2025</p>
+                </div>
+                
+                <div class="flex justify-center items-center space-x-6 mb-8">
+                    <a href="#" class="w-12 h-12 rounded-xl glass-card flex items-center justify-center text-emerald-600 hover:scale-110 hover:shadow-xl transition-all">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-xl glass-card flex items-center justify-center text-emerald-600 hover:scale-110 hover:shadow-xl transition-all">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                    </a>
+                    <a href="#" class="w-12 h-12 rounded-xl glass-card flex items-center justify-center text-emerald-600 hover:scale-110 hover:shadow-xl transition-all">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
+                    </a>
+                </div>
+                
+                <div class="text-center">
+                    <p class="text-emerald-600 font-medium">
+                        Dibuat dengan 💚 untuk Mata Pelajaran Bahasa Indonesia
+                    </p>
+                    <p class="text-emerald-500 text-sm mt-2">
+                        © 2025 Kelompok 5. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <script>
+        // ===== THREE.JS SETUP =====
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({
+            canvas: document.getElementById('three-canvas'),
+            alpha: true,
+            antialias: true
+        });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        camera.position.z = 30;
+        
+        // Create Advanced Particle System
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 300;
+        const posArray = new Float32Array(particlesCount * 3);
+        const colorArray = new Float32Array(particlesCount * 3);
+        
+        const colors = [
+            new THREE.Color(0x10b981),
+            new THREE.Color(0x34d399),
+            new THREE.Color(0x6ee7b7)
+        ];
+        
+        for(let i = 0; i < particlesCount * 3; i += 3) {
+            posArray[i] = (Math.random() - 0.5) * 100;
+            posArray[i + 1] = (Math.random() - 0.5) * 100;
+            posArray[i + 2] = (Math.random() - 0.5) * 100;
+            
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            colorArray[i] = color.r;
+            colorArray[i + 1] = color.g;
+            colorArray[i + 2] = color.b;
+        }
+        
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+        
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.2,
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.6,
+            blending: THREE.AdditiveBlending
+        });
+        
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+        
+        // Create Floating Wireframe Geometries
+        const geometries = [];
+        const geometryTypes = [
+            new THREE.IcosahedronGeometry(1, 0),
+            new THREE.OctahedronGeometry(1, 0),
+            new THREE.TetrahedronGeometry(1, 0)
+        ];
+        
+        for(let i = 0; i < 20; i++) {
+            const geometry = geometryTypes[Math.floor(Math.random() * geometryTypes.length)].clone();
+            const material = new THREE.MeshBasicMaterial({
+                color: colors[Math.floor(Math.random() * colors.length)],
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(
+                (Math.random() - 0.5) * 60,
+                (Math.random() - 0.5) * 60,
+                (Math.random() - 0.5) * 60
+            );
+            
+            mesh.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+            
+            mesh.userData = {
+                rotationSpeed: {
+                    x: (Math.random() - 0.5) * 0.01,
+                    y: (Math.random() - 0.5) * 0.01,
+                    z: (Math.random() - 0.5) * 0.01
+                },
+                floatSpeed: Math.random() * 0.002 + 0.001,
+                floatOffset: Math.random() * Math.PI * 2
+            };
+            
+            geometries.push(mesh);
+            scene.add(mesh);
+        }
+        
+        // Mouse Movement
+        let mouseX = 0;
+        let mouseY = 0;
+        let targetX = 0;
+        let targetY = 0;
+        
+        document.addEventListener('mousemove', (event) => {
+            mouseX = (event.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+        
+        // Animation Loop
+        const clock = new THREE.Clock();
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            const elapsedTime = clock.getElapsedTime();
+            
+            // Animate particles
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+            particlesMesh.rotation.x = Math.sin(elapsedTime * 0.1) * 0.1;
+            
+            // Animate geometries
+            geometries.forEach((mesh, index) => {
+                mesh.rotation.x += mesh.userData.rotationSpeed.x;
+                mesh.rotation.y += mesh.userData.rotationSpeed.y;
+                mesh.rotation.z += mesh.userData.rotationSpeed.z;
+                
+                mesh.position.y += Math.sin(elapsedTime * mesh.userData.floatSpeed + mesh.userData.floatOffset) * 0.01;
+            });
+            
+            // Smooth camera movement
+            targetX = mouseX * 3;
+            targetY = mouseY * 3;
+            
+            camera.position.x += (targetX - camera.position.x) * 0.05;
+            camera.position.y += (targetY - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            
+            renderer.render(scene, camera);
+        }
+        
+        animate();
+        
+        // ===== SCROLL EFFECTS =====
+        
+        // Reading Progress Bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+        
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+        
+        // Smooth Scrolling for Navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const offsetTop = target.offsetTop - 80;
+                    window.scrollTo({
+                        top: offsetTop,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+        
+        // Intersection Observer for Fade-in Animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.fade-in-up, .hover-scale').forEach(el => {
+            observer.observe(el);
+        });
+        
+        // Window Resize Handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        });
+        
+        // Prevent FOUC (Flash of Unstyled Content)
+        window.addEventListener('load', () => {
+            document.body.style.opacity = '1';
+        });
+    </script>
+</body>
+</html>
